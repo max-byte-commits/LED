@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LED — Light from Electricity</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap');
+
+:root {
+  --void: #050810;
+  --deep: #080d1a;
+  --panel: #0c1220;
+  --electric: #00e5ff;
+  --glow-blue: rgba(0,229,255,0.15);
+  --warm: #ff6b1a;
+  --warm-glow: rgba(255,107,26,0.15);
+  --green: #39ff14;
+  --red: #ff2d55;
+  --yellow: #ffe900;
+  --text: #c8d8e8;
+  --muted: rgba(200,216,232,0.45);
+  --white: #f0f8ff;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Crimson Pro', serif;
+  background: var(--void);
+  color: var(--text);
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+/* ── SCANLINE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.03) 2px,
+    rgba(0,0,0,0.03) 4px
+  );
+  pointer-events: none;
+  z-index: 999;
+}
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 2rem;
+  text-align: center;
+  background: radial-gradient(ellipse 70% 60% at 50% 40%, #001a2e 0%, var(--void) 100%);
+}
+
+.hero-bg-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid var(--electric);
+  opacity: 0.08;
+  animation: expand 6s ease-out infinite;
+}
+.hero-bg-ring:nth-child(1){ width:300px;height:300px; animation-delay:0s; }
+.hero-bg-ring:nth-child(2){ width:550px;height:550px; animation-delay:1.5s; }
+.hero-bg-ring:nth-child(3){ width:800px;height:800px; animation-delay:3s; }
+.hero-bg-ring:nth-child(4){ width:1100px;height:1100px; animation-delay:4.5s; }
+
+@keyframes expand {
+  0% { transform: scale(0.8); opacity: 0.12; }
+  100% { transform: scale(1.1); opacity: 0; }
+}
+
+/* Central LED bulb illustration */
+.led-bulb {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 2rem;
+  animation: pulse-led 2s ease-in-out infinite;
+}
+
+.led-bulb::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  background: var(--electric);
+  border-radius: 50%;
+  filter: blur(2px);
+}
+
+.led-bulb::after {
+  content: '';
+  position: absolute;
+  inset: -20px;
+  background: radial-gradient(circle, rgba(0,229,255,0.4) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+@keyframes pulse-led {
+  0%,100% { filter: drop-shadow(0 0 20px var(--electric)) drop-shadow(0 0 60px rgba(0,229,255,0.4)); }
+  50% { filter: drop-shadow(0 0 35px var(--electric)) drop-shadow(0 0 100px rgba(0,229,255,0.6)); }
+}
+
+.hero-content { position: relative; z-index: 2; }
+
+.hero-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.5em;
+  color: var(--electric);
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: fadeIn 0.8s 0.5s forwards;
+}
+
+.hero h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(5rem, 20vw, 14rem);
+  line-height: 0.85;
+  letter-spacing: 0.04em;
+  color: var(--white);
+  text-shadow:
+    0 0 30px var(--electric),
+    0 0 80px rgba(0,229,255,0.3);
+  opacity: 0;
+  animation: fadeIn 0.8s 0.7s forwards;
+}
+
+.hero h1 span { color: var(--electric); }
+
+.hero-sub {
+  font-size: clamp(0.95rem, 2.5vw, 1.25rem);
+  color: var(--muted);
+  font-style: italic;
+  max-width: 500px;
+  margin: 1.5rem auto 0;
+  line-height: 1.7;
+  opacity: 0;
+  animation: fadeIn 0.8s 1s forwards;
+}
+
+.hero-full {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--electric);
+  letter-spacing: 0.3em;
+  margin-top: 2.5rem;
+  opacity: 0;
+  animation: fadeIn 0.8s 1.3s forwards;
+}
+
+.scroll-prompt {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  opacity: 0;
+  animation: fadeIn 1s 1.8s forwards;
+}
+
+.scroll-prompt span {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.35em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.scroll-arrow {
+  width: 20px; height: 20px;
+  border-right: 1.5px solid var(--electric);
+  border-bottom: 1.5px solid var(--electric);
+  transform: rotate(45deg);
+  animation: bounce 1.5s infinite;
+}
+
+@keyframes bounce {
+  0%,100%{ transform: rotate(45deg) translateY(0); }
+  50%{ transform: rotate(45deg) translateY(6px); }
+}
+
+/* ── SECTIONS ── */
+.section {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 6rem 1.5rem;
+}
+
+.section-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.4em;
+  color: var(--electric);
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  letter-spacing: 0.05em;
+  color: var(--white);
+  line-height: 1;
+  margin-bottom: 1.5rem;
+}
+
+p {
+  font-size: 1.15rem;
+  line-height: 1.85;
+  color: var(--text);
+  font-weight: 300;
+  margin-bottom: 1.1rem;
+}
+
+strong { color: var(--electric); font-weight: 600; }
+
+.divider {
+  width: 50px; height: 2px;
+  background: var(--electric);
+  box-shadow: 0 0 10px var(--electric);
+  margin: 1.5rem 0 2.5rem;
+}
+
+/* ── STORY PANEL ── */
+.story-panel {
+  background: var(--panel);
+  border: 1px solid rgba(0,229,255,0.2);
+  border-left: 3px solid var(--electric);
+  padding: 2.5rem;
+  margin: 3rem 0;
+  position: relative;
+  font-style: italic;
+}
+
+.story-panel::before {
+  content: '//';
+  font-family: 'Space Mono', monospace;
+  font-size: 4rem;
+  color: var(--electric);
+  opacity: 0.1;
+  position: absolute;
+  top: 0.5rem;
+  right: 1.5rem;
+  font-style: normal;
+}
+
+.story-panel p {
+  font-size: 1.2rem;
+  color: rgba(200,216,232,0.8);
+  font-style: italic;
+  margin-bottom: 0.8rem;
+}
+
+.story-panel p:last-child { margin-bottom: 0; }
+
+/* ── FLOWCHART ── */
+.flowchart-wrap {
+  background: var(--panel);
+  border: 1px solid rgba(0,229,255,0.15);
+  padding: 3rem 2rem;
+  margin: 3rem 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.flowchart-wrap::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(to right, transparent, var(--electric), transparent);
+  box-shadow: 0 0 20px var(--electric);
+}
+
+.fc-title {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  color: var(--electric);
+  text-transform: uppercase;
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.flow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.flow-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  flex-wrap: wrap;
+}
+
+.fbox {
+  padding: 0.85rem 1.1rem;
+  text-align: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  line-height: 1.55;
+  border-radius: 2px;
+  min-width: 120px;
+  max-width: 155px;
+  transition: all 0.2s;
+  cursor: default;
+}
+
+.fbox:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0,229,255,0.25);
+}
+
+.fbox-label {
+  display: block;
+  font-size: 0.5rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  margin-bottom: 0.3rem;
+}
+
+.fb-electric {
+  background: rgba(0,229,255,0.12);
+  border: 1px solid var(--electric);
+  color: var(--electric);
+  box-shadow: 0 0 15px rgba(0,229,255,0.1);
+}
+
+.fb-warm {
+  background: rgba(255,107,26,0.12);
+  border: 1px solid var(--warm);
+  color: var(--warm);
+}
+
+.fb-green {
+  background: rgba(57,255,20,0.1);
+  border: 1px solid var(--green);
+  color: var(--green);
+}
+
+.fb-red {
+  background: rgba(255,45,85,0.1);
+  border: 1px solid var(--red);
+  color: var(--red);
+}
+
+.fb-yellow {
+  background: rgba(255,233,0,0.1);
+  border: 1px solid var(--yellow);
+  color: var(--yellow);
+}
+
+.fb-outline {
+  background: transparent;
+  border: 1px solid rgba(200,216,232,0.25);
+  color: var(--text);
+}
+
+.fb-white {
+  background: var(--white);
+  color: var(--void);
+  font-weight: 700;
+}
+
+.arr-v {
+  width: 1px;
+  height: 36px;
+  background: linear-gradient(to bottom, var(--electric), rgba(0,229,255,0.2));
+  position: relative;
+  flex-shrink: 0;
+}
+
+.arr-v::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: rgba(0,229,255,0.6);
+  border-bottom: none;
+}
+
+.arr-h {
+  width: 28px;
+  height: 1px;
+  background: rgba(0,229,255,0.4);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.arr-h::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 5px solid transparent;
+  border-left-color: rgba(0,229,255,0.6);
+  border-right: none;
+}
+
+/* ── LED COLOR DEMO ── */
+.color-demo {
+  display: flex;
+  gap: 1rem;
+  margin: 2.5rem 0;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.color-chip {
+  flex: 1;
+  min-width: 100px;
+  padding: 1.5rem 1rem;
+  border-radius: 3px;
+  text-align: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  cursor: default;
+  transition: transform 0.2s;
+}
+
+.color-chip:hover { transform: scale(1.06); }
+
+.color-chip .wave {
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.cc-red { background: rgba(255,45,85,0.15); border: 1px solid var(--red); color: var(--red); box-shadow: 0 0 20px rgba(255,45,85,0.15); }
+.cc-green { background: rgba(57,255,20,0.1); border: 1px solid var(--green); color: var(--green); box-shadow: 0 0 20px rgba(57,255,20,0.1); }
+.cc-blue { background: rgba(0,229,255,0.1); border: 1px solid var(--electric); color: var(--electric); box-shadow: 0 0 20px rgba(0,229,255,0.1); }
+.cc-white { background: rgba(240,248,255,0.08); border: 1px solid rgba(240,248,255,0.4); color: var(--white); }
+.cc-yellow { background: rgba(255,233,0,0.1); border: 1px solid var(--yellow); color: var(--yellow); box-shadow: 0 0 20px rgba(255,233,0,0.1); }
+
+/* ── REAL LIFE CARDS ── */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1.2rem;
+  margin: 3rem 0;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid rgba(0,229,255,0.12);
+  padding: 1.8rem;
+  position: relative;
+  transition: all 0.25s;
+  overflow: hidden;
+}
+
+.card:hover {
+  border-color: var(--electric);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 35px rgba(0,229,255,0.12);
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--electric), transparent);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.card:hover::after { opacity: 1; }
+
+.card-icon { font-size: 2rem; margin-bottom: 0.8rem; display: block; }
+
+.card h3 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.3rem;
+  letter-spacing: 0.08em;
+  color: var(--white);
+  margin-bottom: 0.5rem;
+}
+
+.card p { font-size: 0.95rem; color: var(--muted); margin: 0; line-height: 1.65; }
+
+/* ── COMPARISON TABLE ── */
+.ctable {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2.5rem 0;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+}
+
+.ctable th {
+  padding: 0.9rem 1rem;
+  text-align: left;
+  background: rgba(0,229,255,0.08);
+  border-bottom: 1px solid rgba(0,229,255,0.3);
+  color: var(--electric);
+  letter-spacing: 0.15em;
+  font-weight: 400;
+}
+
+.ctable th:first-child {
+  background: rgba(0,229,255,0.18);
+  color: var(--void);
+  background: var(--electric);
+  color: var(--void);
+}
+
+.ctable td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(0,229,255,0.06);
+  color: var(--text);
+  vertical-align: top;
+  line-height: 1.6;
+}
+
+.ctable tr:hover td { background: rgba(0,229,255,0.03); }
+
+.tag-good { color: var(--green); }
+.tag-bad  { color: var(--red); }
+
+/* ── TIMELINE ── */
+.timeline {
+  position: relative;
+  margin: 3rem 0;
+  padding-left: 2.5rem;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--electric), transparent);
+  box-shadow: 0 0 8px rgba(0,229,255,0.3);
+}
+
+.tl-item {
+  position: relative;
+  margin-bottom: 2.5rem;
+}
+
+.tl-dot {
+  position: absolute;
+  left: -2.9rem;
+  top: 0.15rem;
+  width: 10px; height: 10px;
+  background: var(--void);
+  border: 2px solid var(--electric);
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--electric);
+}
+
+.tl-year {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--electric);
+  letter-spacing: 0.2em;
+  margin-bottom: 0.3rem;
+}
+
+.tl-item h4 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.3rem;
+  letter-spacing: 0.07em;
+  color: var(--white);
+  margin-bottom: 0.3rem;
+}
+
+.tl-item p { font-size: 0.95rem; color: var(--muted); margin: 0; }
+
+/* ── BAND ── */
+.band {
+  background: var(--deep);
+  border-top: 1px solid rgba(0,229,255,0.08);
+  border-bottom: 1px solid rgba(0,229,255,0.08);
+  padding: 6rem 1.5rem;
+}
+
+.band-inner { max-width: 960px; margin: 0 auto; }
+
+/* ── INTERACTIVE LED ── */
+.interactive-led {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  margin: 3rem 0;
+}
+
+.led-controls {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.led-btn {
+  padding: 0.6rem 1.5rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-radius: 2px;
+}
+
+.led-btn:hover { transform: scale(1.05); }
+
+.btn-red   { border: 1px solid var(--red); color: var(--red); }
+.btn-green { border: 1px solid var(--green); color: var(--green); }
+.btn-blue  { border: 1px solid var(--electric); color: var(--electric); }
+.btn-white { border: 1px solid var(--white); color: var(--white); }
+.btn-yellow{ border: 1px solid var(--yellow); color: var(--yellow); }
+
+.btn-red:hover   { background: rgba(255,45,85,0.15); box-shadow: 0 0 20px rgba(255,45,85,0.3); }
+.btn-green:hover { background: rgba(57,255,20,0.1); box-shadow: 0 0 20px rgba(57,255,20,0.2); }
+.btn-blue:hover  { background: rgba(0,229,255,0.1); box-shadow: 0 0 20px rgba(0,229,255,0.2); }
+.btn-white:hover { background: rgba(240,248,255,0.08); }
+.btn-yellow:hover{ background: rgba(255,233,0,0.1); box-shadow: 0 0 20px rgba(255,233,0,0.2); }
+
+.led-display {
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  background: rgba(0,229,255,0.2);
+  border: 2px solid var(--electric);
+  box-shadow:
+    0 0 30px var(--electric),
+    0 0 80px rgba(0,229,255,0.3),
+    inset 0 0 30px rgba(0,229,255,0.1);
+  transition: all 0.4s ease;
+}
+
+.led-note {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* ── CLOSING ── */
+.closing-band {
+  background: radial-gradient(ellipse 80% 60% at 50% 100%, #001a2e 0%, var(--void) 100%);
+  padding: 6rem 1.5rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.big-word {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(4rem, 15vw, 10rem);
+  letter-spacing: 0.15em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(0,229,255,0.2);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ── FOOTER ── */
+.footer {
+  background: var(--void);
+  border-top: 1px solid rgba(0,229,255,0.08);
+  padding: 3rem;
+  text-align: center;
+}
+
+.footer p {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  color: rgba(200,216,232,0.2);
+  text-transform: uppercase;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeIn {
+  from { opacity:0; transform: translateY(20px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible { opacity:1; transform:none; }
+
+@media(max-width:600px){
+  .flow-row { gap: 0.5rem; }
+  .arr-h { display:none; }
+  .ctable { font-size: 0.62rem; }
+  .fbox { min-width: 90px; font-size: 0.62rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg-ring"></div>
+  <div class="hero-bg-ring"></div>
+  <div class="hero-bg-ring"></div>
+  <div class="hero-bg-ring"></div>
+
+  <div class="hero-content">
+    <div class="hero-tag">Light. Energy. Revolution.</div>
+    <div class="led-bulb"></div>
+    <h1>L<span>E</span>D</h1>
+    <p class="hero-sub">How a tiny semiconductor junction learned to bend electricity into light — and illuminate the entire world</p>
+    <div class="hero-full">LIGHT · EMITTING · DIODE</div>
+  </div>
+
+  <div class="scroll-prompt">
+    <span>Explore</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</div>
+
+<!-- STORY: THE BEGINNING -->
+<section class="section reveal">
+  <div class="section-tag">Chapter 01 — The Story Begins</div>
+  <h2>A Spark in the Dark</h2>
+  <div class="divider"></div>
+
+  <div class="story-panel">
+    <p>It is 1962. Nick Holonyak Jr. sits in a General Electric lab in Syracuse, New York. He's done something no one thought possible — he's made a semiconductor glow red.</p>
+    <p>Not with heat. Not with fire. With electricity alone. A whisper of current, and the junction lights up. His colleagues call it a curiosity. A party trick.</p>
+    <p>Holonyak calls it "the magic one." He is right. He just doesn't know yet that his red dot will one day light every city on Earth.</p>
+  </div>
+
+  <p>The <strong>Light Emitting Diode (LED)</strong> is a semiconductor device that converts electrical energy directly into light through a process called <strong>electroluminescence</strong>. Unlike a light bulb that wastes most energy as heat, an LED produces light at the atomic level — efficient, precise, and extraordinary.</p>
+</section>
+
+<!-- HOW IT WORKS FLOWCHART -->
+<section class="section reveal">
+  <div class="section-tag">Chapter 02 — The Science</div>
+  <h2>How Electricity Becomes Light</h2>
+  <div class="divider"></div>
+
+  <div class="flowchart-wrap">
+    <div class="fc-title">// PROCESS: Electroluminescence in a P-N Junction //</div>
+    <div class="flow">
+
+      <div class="fbox fb-electric" style="min-width:180px">
+        <span class="fbox-label">Power Source</span>
+        Apply Forward<br>Voltage
+      </div>
+      <div class="arr-v"></div>
+
+      <div class="flow-row">
+        <div class="fbox fb-warm">
+          <span class="fbox-label">P-type Layer</span>
+          Holes migrate<br>→ junction
+        </div>
+        <div class="arr-h"></div>
+        <div class="fbox fb-electric" style="padding:1rem">
+          <span class="fbox-label">P-N Junction</span>
+          Depletion<br>Zone
+        </div>
+        <div class="arr-h"></div>
+        <div class="fbox fb-green">
+          <span class="fbox-label">N-type Layer</span>
+          Electrons migrate<br>→ junction
+        </div>
+      </div>
+      <div class="arr-v"></div>
+
+      <div class="fbox fb-yellow" style="min-width:200px">
+        <span class="fbox-label">Recombination</span>
+        Electron fills Hole →<br>Energy released
+      </div>
+      <div class="arr-v"></div>
+
+      <div class="flow-row">
+        <div class="fbox fb-outline">
+          <span class="fbox-label">As</span>
+          Photon<br>(Light Packet)
+        </div>
+        <div style="width:12px;flex-shrink:0"></div>
+        <div class="fbox fb-outline">
+          <span class="fbox-label">Or</span>
+          Phonon<br>(Heat/Waste)
+        </div>
+      </div>
+      <div class="arr-v"></div>
+
+      <div class="fbox fb-white" style="min-width:180px; font-size:0.9rem; padding:1rem">
+        💡 LIGHT OUTPUT
+      </div>
+    </div>
+  </div>
+
+  <p>The color of light depends on the <strong>bandgap energy</strong> of the semiconductor material. A larger bandgap = higher energy photons = shorter wavelength = bluer light. This is why different semiconductor compounds produce different colors.</p>
+
+  <div class="color-demo">
+    <div class="color-chip cc-red">
+      <span class="wave">🔴</span>
+      RED<br>620–750nm<br>GaAsP
+    </div>
+    <div class="color-chip cc-yellow">
+      <span class="wave">🟡</span>
+      YELLOW<br>570–590nm<br>GaAsP:N
+    </div>
+    <div class="color-chip cc-green">
+      <span class="wave">🟢</span>
+      GREEN<br>495–570nm<br>GaP
+    </div>
+    <div class="color-chip cc-blue">
+      <span class="wave">🔵</span>
+      BLUE<br>450–495nm<br>InGaN
+    </div>
+    <div class="color-chip cc-white">
+      <span class="wave">⚪</span>
+      WHITE<br>Blue + Phosphor<br>Converted
+    </div>
+  </div>
+</section>
+
+<!-- INTERACTIVE -->
+<div class="band reveal">
+  <div class="band-inner">
+    <div class="section-tag">Interactive — Try It</div>
+    <h2>Click to Change the Light</h2>
+    <div class="divider"></div>
+    <p style="color:var(--muted)">Different semiconductor materials emit different colors. Select a color to see how LEDs change with material composition.</p>
+
+    <div class="interactive-led">
+      <div class="led-display" id="ledDisplay"></div>
+      <div class="led-note" id="ledNote">InGaN — 450nm — Blue</div>
+      <div class="led-controls">
+        <button class="led-btn btn-red"    onclick="setLED('#ff2d55','rgba(255,45,85,0.25)','GaAsP — 630nm — Red')">Red</button>
+        <button class="led-btn btn-yellow" onclick="setLED('#ffe900','rgba(255,233,0,0.2)','GaAsP:N — 580nm — Yellow')">Yellow</button>
+        <button class="led-btn btn-green"  onclick="setLED('#39ff14','rgba(57,255,20,0.2)','GaP — 555nm — Green')">Green</button>
+        <button class="led-btn btn-blue"   onclick="setLED('#00e5ff','rgba(0,229,255,0.2)','InGaN — 450nm — Blue')">Blue</button>
+        <button class="led-btn btn-white"  onclick="setLED('#f0f8ff','rgba(240,248,255,0.15)','Blue + YAG Phosphor — White')">White</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TYPES OF LED -->
+<section class="section reveal">
+  <div class="section-tag">Chapter 03 — Types</div>
+  <h2>Not All LEDs Are Equal</h2>
+  <div class="divider"></div>
+
+  <div class="flowchart-wrap">
+    <div class="fc-title">// LED FAMILY TREE //</div>
+    <div class="flow">
+      <div class="fbox fb-electric" style="min-width:180px">
+        <span class="fbox-label">Parent Technology</span>
+        LED<br>(P-N Junction)
+      </div>
+      <div class="arr-v"></div>
+      <div class="flow-row" style="gap:0.5rem; flex-wrap:wrap; justify-content:center">
+        <div class="fbox fb-red" style="background:rgba(255,45,85,0.1); border:1px solid var(--red); color:var(--red)">
+          <span class="fbox-label">Standard</span>
+          Indicator<br>LED
+        </div>
+        <div class="arr-h"></div>
+        <div class="fbox fb-green">
+          <span class="fbox-label">Display</span>
+          OLED<br>Organic LED
+        </div>
+        <div class="arr-h"></div>
+        <div class="fbox fb-electric">
+          <span class="fbox-label">Lighting</span>
+          High-Power<br>LED
+        </div>
+        <div class="arr-h"></div>
+        <div class="fbox fb-yellow">
+          <span class="fbox-label">Micro</span>
+          Micro-LED<br>Array
+        </div>
+        <div class="arr-h"></div>
+        <div class="fbox fb-warm">
+          <span class="fbox-label">Data</span>
+          IR LED<br>/ UV LED
+        </div>
+      </div>
+      <div class="arr-v"></div>
+      <div class="flow-row" style="gap:0.5rem; flex-wrap:wrap; justify-content:center">
+        <div class="fbox fb-outline">Remote<br>Controls</div>
+        <div style="width:8px;flex-shrink:0"></div>
+        <div class="fbox fb-outline">Smartphone<br>Screens</div>
+        <div style="width:8px;flex-shrink:0"></div>
+        <div class="fbox fb-outline">Street<br>Lights</div>
+        <div style="width:8px;flex-shrink:0"></div>
+        <div class="fbox fb-outline">Next-Gen<br>Displays</div>
+        <div style="width:8px;flex-shrink:0"></div>
+        <div class="fbox fb-outline">Medical<br>Scanners</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REAL LIFE EXAMPLES -->
+<section class="section reveal">
+  <div class="section-tag">Chapter 04 — Real Life</div>
+  <h2>Where LEDs Rule Your World</h2>
+  <div class="divider"></div>
+
+  <div class="story-panel">
+    <p>Leila wakes up at 6AM. Her alarm clock glows with seven-segment LED digits. She checks her phone — OLED screen, each pixel its own LED. She makes coffee under LED downlights, drives through LED traffic signals, watches an LED billboard advertise her favourite brand.</p>
+    <p>By 8AM she hasn't yet encountered a single incandescent bulb. She doesn't notice. Nobody does anymore. The world has already switched.</p>
+  </div>
+
+  <div class="cards-grid">
+    <div class="card">
+      <span class="card-icon">💡</span>
+      <h3>General Lighting</h3>
+      <p>LED bulbs use 75% less energy than incandescent lights and last 25x longer. They've replaced billions of traditional bulbs globally.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">📺</span>
+      <h3>Displays & Screens</h3>
+      <p>From OLED phones to massive LED billboards, every modern display relies on LED technology at its core.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">🚦</span>
+      <h3>Traffic Signals</h3>
+      <p>LED traffic lights cut energy use by 90% and last years longer — saving cities millions in maintenance costs.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">🏥</span>
+      <h3>Medical Devices</h3>
+      <p>UV LEDs sterilize surfaces. Near-IR LEDs measure blood oxygen. Surgeons use LED endoscopes for brighter, cooler illumination.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">🌱</span>
+      <h3>Plant Grow Lights</h3>
+      <p>Vertical farms use specific LED wavelengths (red + blue) tuned precisely to plant photosynthesis — growing food in skyscrapers.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">📡</span>
+      <h3>LiFi Communication</h3>
+      <p>LEDs flicker millions of times per second — invisible to eyes but fast enough to transmit data at speeds rivalling WiFi.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">🚗</span>
+      <h3>Automotive</h3>
+      <p>Modern cars use LED headlights, tail lights, and interior ambient lighting — safer, sharper, and far more energy efficient.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">🎮</span>
+      <h3>Gaming & Entertainment</h3>
+      <p>RGB LED keyboards, backlighting, and stadium screens delivering millions of colors — all through precisely controlled semiconductor junctions.</p>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON -->
+<section class="section reveal">
+  <div class="section-tag">Chapter 05 — Comparison</div>
+  <h2>LED vs the Old Guard</h2>
+  <div class="divider"></div>
+
+  <table class="ctable">
+    <thead>
+      <tr>
+        <th>Property</th>
+        <th>Incandescent</th>
+        <th>Fluorescent (CFL)</th>
+        <th>LED</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Efficiency</td>
+        <td><span class="tag-bad">~10 lm/W</span></td>
+        <td>~60 lm/W</td>
+        <td><span class="tag-good">100–200 lm/W</span></td>
+      </tr>
+      <tr>
+        <td>Lifespan</td>
+        <td><span class="tag-bad">1,000 hrs</span></td>
+        <td>8,000 hrs</td>
+        <td><span class="tag-good">25,000–50,000 hrs</span></td>
+      </tr>
+      <tr>
+        <td>Heat Output</td>
+        <td><span class="tag-bad">90% wasted as heat</span></td>
+        <td>30% heat</td>
+        <td><span class="tag-good">Very low</span></td>
+      </tr>
+      <tr>
+        <td>Dimmable</td>
+        <td>Yes</td>
+        <td><span class="tag-bad">Often not</span></td>
+        <td><span class="tag-good">Yes (easily)</span></td>
+      </tr>
+      <tr>
+        <td>Mercury/Toxics</td>
+        <td>None</td>
+        <td><span class="tag-bad">Contains mercury</span></td>
+        <td><span class="tag-good">None</span></td>
+      </tr>
+      <tr>
+        <td>Turn-on time</td>
+        <td>Instant</td>
+        <td><span class="tag-bad">Warm-up needed</span></td>
+        <td><span class="tag-good">Instant</span></td>
+      </tr>
+      <tr>
+        <td>Color options</td>
+        <td><span class="tag-bad">Warm white only</span></td>
+        <td>Limited</td>
+        <td><span class="tag-good">Any color / tunable</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- TIMELINE -->
+<section class="section reveal">
+  <div class="section-tag">Chapter 06 — History</div>
+  <h2>60 Years of Illumination</h2>
+  <div class="divider"></div>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">1907</div>
+      <h4>First Electroluminescence</h4>
+      <p>H.J. Round observes light from silicon carbide. The phenomenon is noted but not understood or pursued.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">1962</div>
+      <h4>First Practical LED — The Red One</h4>
+      <p>Nick Holonyak Jr. at GE creates the first visible-spectrum LED: red, using gallium arsenide phosphide. The era begins.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">1972</div>
+      <h4>Yellow & Green Join the Family</h4>
+      <p>M. George Craford creates the first yellow LED and brighter green and red LEDs — expanding the visible palette.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">1993</div>
+      <h4>The Blue Revolution — Nobel Prize</h4>
+      <p>Shuji Nakamura, Isamu Akasaki, and Hiroshi Amano create the first high-brightness blue LED using InGaN. With red, green, and blue, white light becomes possible. They win the 2014 Nobel Prize in Physics.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">1996</div>
+      <h4>White LED — Lighting for Everyone</h4>
+      <p>Nichia Corporation creates white LED using blue LED + yellow phosphor coating. Affordable general lighting becomes a possibility.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">2010s</div>
+      <h4>Global Switchover</h4>
+      <p>Governments worldwide phase out incandescent bulbs. LED becomes the dominant global lighting technology, reducing energy consumption by billions of kWh.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">Now</div>
+      <h4>MicroLED & LiFi Frontier</h4>
+      <p>MicroLED displays, Li-Fi data transmission, UV sterilisation, plant growth optimization, and neurological light therapy — the boundaries keep expanding.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING STORY -->
+<section class="section reveal">
+  <div class="section-tag">Epilogue</div>
+  <h2>Leila Switches Off</h2>
+  <div class="divider"></div>
+
+  <div class="story-panel">
+    <p>At the end of a long day, Leila taps the smart switch. Every light in the apartment dims to a warm amber — 2700K, perfect for winding down. Her OLED TV screen goes dark. The city outside still blazes: LED streetlamps, LED billboards, LED taillights threading through traffic like rivers of light.</p>
+    <p>Sixty years ago, Holonyak made a single red dot glow in a laboratory. Today, over 50 billion LED units are shipped every year. They light hospitals that save lives. Farms that grow food without sunlight. Schools in places where electricity once meant a single kerosene lantern.</p>
+    <p>A semiconductor junction. A bandgap. An electron falling into a hole.</p>
+    <p>A world lit up.</p>
+  </div>
+
+  <p>The LED is not just a lighting technology — it is one of the most consequential inventions in human history. By converting electricity to light with unparalleled efficiency, it has reshaped energy consumption, democratized communication, transformed medicine, agriculture, and architecture. And it all started with a whisper of current and a tiny red glow.</p>
+</section>
+
+<!-- SUMMARY FLOWCHART -->
+<section class="section reveal">
+  <div class="section-tag">Summary</div>
+  <h2>The Complete Picture</h2>
+
+  <div class="flowchart-wrap">
+    <div class="fc-title">// LED — FULL JOURNEY //</div>
+    <div class="flow">
+      <div class="fbox fb-electric" style="min-width:200px; padding:1rem">
+        <span class="fbox-label">Physics</span>
+        P-N Semiconductor<br>Junction
+      </div>
+      <div class="arr-v"></div>
+      <div class="fbox fb-yellow" style="min-width:200px">
+        <span class="fbox-label">Mechanism</span>
+        Electron-Hole<br>Recombination → Photon
+      </div>
+      <div class="arr-v"></div>
+      <div class="flow-row" style="gap:0.5rem; flex-wrap:wrap;">
+        <div class="fbox fb-red" style="background:rgba(255,45,85,0.1); border:1px solid var(--red); color:var(--red)">GaAsP<br>Red LED</div>
+        <div style="width:8px;flex-shrink:0"></div>
+        <div class="fbox fb-green">InGaN<br>Blue LED</div>
+        <div style="width:8px;flex-shrink:0"></div>
+        <div class="fbox fb-electric">Blue+<br>Phosphor→White</div>
+        <div style="width:8px;flex-shrink:0"></div>
+        <div class="fbox fb-warm">Organic<br>OLED</div>
+      </div>
+      <div class="arr-v"></div>
+      <div class="flow-row" style="gap:0.5rem; flex-wrap:wrap;">
+        <div class="fbox fb-outline">Lighting</div>
+        <div style="width:6px;flex-shrink:0"></div>
+        <div class="fbox fb-outline">Displays</div>
+        <div style="width:6px;flex-shrink:0"></div>
+        <div class="fbox fb-outline">Medical</div>
+        <div style="width:6px;flex-shrink:0"></div>
+        <div class="fbox fb-outline">Agriculture</div>
+        <div style="width:6px;flex-shrink:0"></div>
+        <div class="fbox fb-outline">LiFi</div>
+      </div>
+      <div class="arr-v"></div>
+      <div class="fbox fb-white" style="min-width:240px; padding:1.2rem; font-size:0.85rem">
+        ⚡ 75% Energy Saved · 25× Longer Life<br>Illuminating the Modern World
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div class="footer">
+  <p>LED — Light Emitting Diode &nbsp;·&nbsp; From a red dot in 1962 to a lit world &nbsp;·&nbsp; Science Summary</p>
+</div>
+
+<script>
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }
+  });
+}, { threshold: 0.08 });
+reveals.forEach(el => obs.observe(el));
+
+// Interactive LED
+function setLED(color, bg, note) {
+  const d = document.getElementById('ledDisplay');
+  const n = document.getElementById('ledNote');
+  d.style.background = bg;
+  d.style.borderColor = color;
+  d.style.boxShadow = `0 0 30px ${color}, 0 0 80px ${color.replace(')',',0.3)').replace('rgb','rgba')}, inset 0 0 30px ${color.replace(')',',0.1)').replace('rgb','rgba')}`;
+  n.textContent = note;
+  n.style.color = color;
+}
+</script>
+</body>
+</html>
